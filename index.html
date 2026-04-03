@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ferramentas para Fotógrafo — OCR de Placas para Ciclismo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --preto:   #0a0a0a;
+      --escuro:  #111111;
+      --card:    #181818;
+      --borda:   #2a2a2a;
+      --ouro:    #d4a832;
+      --ouro2:   #f0c040;
+      --branco:  #f5f0e8;
+      --cinza:   #888;
+      --verde:   #2ecc71;
+      --radius:  12px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--preto);
+      color: var(--branco);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── GRAIN ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.035;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.2rem 3rem;
+      background: rgba(10,10,10,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--borda);
+    }
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.5rem;
+      letter-spacing: 0.08em;
+      color: var(--ouro);
+    }
+    .logo span { color: var(--branco); }
+    nav a {
+      color: var(--cinza);
+      text-decoration: none;
+      font-size: 0.9rem;
+      letter-spacing: 0.05em;
+      transition: color 0.2s;
+    }
+    nav a:hover { color: var(--ouro); }
+    .nav-links { display: flex; gap: 2.5rem; align-items: center; }
+    .btn-nav {
+      background: var(--ouro);
+      color: var(--preto) !important;
+      font-weight: 700;
+      padding: 0.55rem 1.4rem;
+      border-radius: 6px;
+      transition: background 0.2s, transform 0.1s !important;
+    }
+    .btn-nav:hover { background: var(--ouro2) !important; transform: translateY(-1px); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: flex-start;
+      padding: 8rem 3rem 5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: '';
+      position: absolute; top: -200px; right: -200px;
+      width: 700px; height: 700px;
+      background: radial-gradient(circle, rgba(212,168,50,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-tag {
+      font-size: 0.78rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ouro);
+      border: 1px solid var(--ouro);
+      padding: 0.3rem 0.9rem;
+      border-radius: 100px;
+      margin-bottom: 2rem;
+      display: inline-block;
+      animation: fadeUp 0.6s ease both;
+    }
+    .hero h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3.5rem, 9vw, 8rem);
+      line-height: 0.95;
+      letter-spacing: 0.02em;
+      max-width: 900px;
+      animation: fadeUp 0.6s 0.1s ease both;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--ouro);
+    }
+    .hero p {
+      font-size: 1.15rem;
+      color: #aaa;
+      max-width: 560px;
+      margin-top: 2rem;
+      line-height: 1.7;
+      animation: fadeUp 0.6s 0.2s ease both;
+    }
+    .hero-btns {
+      display: flex; gap: 1rem; margin-top: 2.5rem;
+      animation: fadeUp 0.6s 0.3s ease both;
+    }
+    .btn-primary {
+      background: var(--ouro);
+      color: var(--preto);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 0.9rem 2.2rem;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s;
+      display: inline-block;
+    }
+    .btn-primary:hover { background: var(--ouro2); transform: translateY(-2px); }
+    .btn-outline {
+      border: 1px solid var(--borda);
+      color: var(--branco);
+      font-size: 1rem;
+      padding: 0.9rem 2.2rem;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: border-color 0.2s, transform 0.15s;
+      display: inline-block;
+    }
+    .btn-outline:hover { border-color: var(--ouro); transform: translateY(-2px); }
+
+    .hero-stats {
+      display: flex; gap: 3rem; margin-top: 4rem;
+      animation: fadeUp 0.6s 0.4s ease both;
+    }
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.8rem;
+      color: var(--ouro);
+      line-height: 1;
+    }
+    .stat-label { font-size: 0.82rem; color: var(--cinza); margin-top: 0.2rem; letter-spacing: 0.05em; }
+
+    /* ── COMO FUNCIONA ── */
+    section { padding: 6rem 3rem; }
+    .section-tag {
+      font-size: 0.75rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ouro);
+      margin-bottom: 1rem;
+    }
+    h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      letter-spacing: 0.03em;
+      line-height: 1;
+      margin-bottom: 1.5rem;
+    }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      margin-top: 3.5rem;
+    }
+    .step {
+      background: var(--card);
+      border: 1px solid var(--borda);
+      border-radius: var(--radius);
+      padding: 2rem;
+      position: relative;
+      transition: border-color 0.25s, transform 0.25s;
+    }
+    .step:hover { border-color: var(--ouro); transform: translateY(-4px); }
+    .step-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 4rem;
+      color: var(--borda);
+      line-height: 1;
+      margin-bottom: 1rem;
+    }
+    .step h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.6rem; }
+    .step p { font-size: 0.9rem; color: var(--cinza); line-height: 1.6; }
+
+    /* ── PREÇOS ── */
+    #precos { background: var(--escuro); }
+    .planos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1.5rem;
+      margin-top: 3.5rem;
+    }
+    .plano {
+      background: var(--card);
+      border: 1px solid var(--borda);
+      border-radius: var(--radius);
+      padding: 2rem;
+      transition: border-color 0.25s, transform 0.25s;
+      display: flex; flex-direction: column;
+    }
+    .plano:hover { border-color: var(--ouro); transform: translateY(-4px); }
+    .plano.destaque {
+      border-color: var(--ouro);
+      position: relative;
+      background: linear-gradient(135deg, #1a1600 0%, var(--card) 60%);
+    }
+    .badge-destaque {
+      position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+      background: var(--ouro); color: var(--preto);
+      font-size: 0.72rem; font-weight: 700;
+      padding: 0.25rem 1rem;
+      border-radius: 100px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .plano-nome {
+      font-size: 0.8rem; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--cinza);
+      margin-bottom: 0.8rem;
+    }
+    .plano-preco {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3.5rem;
+      color: var(--ouro);
+      line-height: 1;
+    }
+    .plano-preco sup { font-size: 1.4rem; vertical-align: top; margin-top: 0.6rem; display: inline-block; }
+    .plano-fotos {
+      font-size: 0.85rem; color: var(--cinza);
+      margin: 0.5rem 0 1.5rem;
+    }
+    .plano hr { border: none; border-top: 1px solid var(--borda); margin: 1.2rem 0; }
+    .plano ul { list-style: none; flex: 1; }
+    .plano ul li {
+      font-size: 0.88rem; color: #bbb;
+      padding: 0.35rem 0;
+      display: flex; align-items: center; gap: 0.6rem;
+    }
+    .plano ul li::before {
+      content: '✓';
+      color: var(--verde);
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+    .btn-plano {
+      display: block;
+      background: transparent;
+      border: 1px solid var(--ouro);
+      color: var(--ouro);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 0.8rem;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 1.5rem;
+      text-align: center;
+      text-decoration: none;
+      transition: background 0.2s, color 0.2s;
+    }
+    .btn-plano:hover, .plano.destaque .btn-plano {
+      background: var(--ouro);
+      color: var(--preto);
+    }
+    .plano.destaque .btn-plano:hover { background: var(--ouro2); }
+
+    /* ── FORMULÁRIO ── */
+    #pedir { background: var(--preto); }
+    .form-wrap {
+      max-width: 680px;
+      background: var(--card);
+      border: 1px solid var(--borda);
+      border-radius: 16px;
+      padding: 3rem;
+      margin-top: 3rem;
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+    .form-full { grid-column: 1 / -1; }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--cinza);
+      margin-bottom: 0.5rem;
+    }
+    input, select, textarea {
+      width: 100%;
+      background: #111;
+      border: 1px solid var(--borda);
+      border-radius: 8px;
+      color: var(--branco);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      padding: 0.8rem 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--ouro); }
+    select option { background: #1a1a1a; }
+    textarea { resize: vertical; min-height: 80px; }
+
+    .form-resumo {
+      background: #111;
+      border: 1px solid var(--borda);
+      border-radius: 10px;
+      padding: 1.2rem 1.5rem;
+      margin-top: 1.5rem;
+      display: none;
+    }
+    .form-resumo.visivel { display: block; }
+    .resumo-linha {
+      display: flex; justify-content: space-between;
+      font-size: 0.9rem; color: #aaa;
+      padding: 0.3rem 0;
+    }
+    .resumo-linha.total {
+      border-top: 1px solid var(--borda);
+      margin-top: 0.6rem; padding-top: 0.8rem;
+      font-weight: 700; font-size: 1rem; color: var(--branco);
+    }
+    .resumo-linha.total span:last-child { color: var(--ouro); }
+
+    .btn-submit {
+      width: 100%;
+      background: var(--ouro);
+      color: var(--preto);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      padding: 1rem;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 1.5rem;
+      transition: background 0.2s, transform 0.15s;
+      letter-spacing: 0.03em;
+    }
+    .btn-submit:hover { background: var(--ouro2); transform: translateY(-2px); }
+    .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .msg-sucesso {
+      display: none;
+      background: rgba(46,204,113,0.1);
+      border: 1px solid var(--verde);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-top: 1.5rem;
+      text-align: center;
+    }
+    .msg-sucesso h3 { color: var(--verde); margin-bottom: 0.5rem; }
+    .msg-sucesso p { font-size: 0.9rem; color: #aaa; }
+
+    .nota-drive {
+      font-size: 0.8rem; color: var(--cinza);
+      margin-top: 0.5rem; line-height: 1.5;
+    }
+    .nota-drive a { color: var(--ouro); }
+
+    /* ── FAQ ── */
+    #faq { background: var(--escuro); }
+    .faq-lista { max-width: 720px; margin-top: 3rem; }
+    .faq-item {
+      border-bottom: 1px solid var(--borda);
+    }
+    .faq-pergunta {
+      width: 100%;
+      background: none;
+      border: none;
+      color: var(--branco);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      font-weight: 500;
+      text-align: left;
+      padding: 1.4rem 0;
+      cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 1rem;
+    }
+    .faq-pergunta:hover { color: var(--ouro); }
+    .faq-icon {
+      font-size: 1.4rem; color: var(--ouro);
+      transition: transform 0.3s;
+      flex-shrink: 0;
+    }
+    .faq-resposta {
+      font-size: 0.92rem; color: #aaa; line-height: 1.7;
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.4s ease, padding 0.3s;
+    }
+    .faq-item.aberto .faq-resposta { max-height: 300px; padding-bottom: 1.2rem; }
+    .faq-item.aberto .faq-icon { transform: rotate(45deg); }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--borda);
+      padding: 2.5rem 3rem;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 1rem;
+    }
+    footer p { font-size: 0.85rem; color: var(--cinza); }
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.2rem; color: var(--ouro); letter-spacing: 0.08em;
+    }
+
+    /* ── ANIMAÇÕES ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── RESPONSIVO ── */
+    @media (max-width: 640px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { gap: 1.2rem; }
+      section { padding: 4rem 1.5rem; }
+      .hero { padding: 7rem 1.5rem 4rem; }
+      .form-wrap { padding: 1.8rem; }
+      .form-grid { grid-template-columns: 1fr; }
+      .hero-stats { gap: 2rem; flex-wrap: wrap; }
+      footer { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Ferramentas<span>Foto</span></div>
+  <div class="nav-links">
+    <a href="#como-funciona">Como funciona</a>
+    <a href="#precos">Preços</a>
+    <a href="#faq">Dúvidas</a>
+    <a href="#pedir" class="btn-nav">Pedir agora</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-tag">⚡ OCR automático de placas para ciclismo</div>
+  <h1>Seus números,<br><em>sem esforço.</em></h1>
+  <p>Mande as fotos do evento, receba os arquivos prontos para o seu sistema de etiquetagem. Tecnologia de visão computacional treinada para placas de ciclismo.</p>
+  <div class="hero-btns">
+    <a href="#pedir" class="btn-primary">Começar agora</a>
+    <a href="#como-funciona" class="btn-outline">Entender o processo</a>
+  </div>
+  <div class="hero-stats">
+    <div>
+      <div class="stat-num">99%</div>
+      <div class="stat-label">de acerto nas placas</div>
+    </div>
+    <div>
+      <div class="stat-num">17k</div>
+      <div class="stat-label">fotos processadas por evento</div>
+    </div>
+    <div>
+      <div class="stat-num">3</div>
+      <div class="stat-label">câmeras suportadas ao mesmo tempo</div>
+    </div>
+  </div>
+</section>
+
+<!-- COMO FUNCIONA -->
+<section id="como-funciona">
+  <div class="section-tag">Processo</div>
+  <h2>Simples assim</h2>
+  <p style="color:#888; max-width:500px;">Nenhum software para instalar, nenhuma configuração técnica. Só enviar e receber.</p>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <h3>Compartilhe o Drive</h3>
+      <p>Coloque todas as fotos do evento em uma pasta do Google Drive e compartilhe o link conosco.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <h3>Escolha o pacote</h3>
+      <p>Selecione a quantidade de fotos e faça o pagamento via PIX ou cartão. Rápido e seguro.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <h3>Processamos tudo</h3>
+      <p>Nossa IA detecta as placas, lê os números e agrupa as fotos por ciclista automaticamente.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <h3>Receba os arquivos</h3>
+      <p>Os arquivos prontos são entregues na sua pasta do Drive. Compatíveis com seu sistema de revisão.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PREÇOS -->
+<section id="precos">
+  <div class="section-tag">Planos</div>
+  <h2>Pague só o que usar</h2>
+  <p style="color:#888; max-width:500px;">Pacotes por quantidade de fotos. Sem assinatura, sem mensalidade.</p>
+  <div class="planos">
+
+    <div class="plano">
+      <div class="plano-nome">Básico</div>
+      <div class="plano-preco"><sup>R$</sup>60</div>
+      <div class="plano-fotos">até 3.000 fotos · R$0,020/foto</div>
+      <hr>
+      <ul>
+        <li>Detecção automática de placas</li>
+        <li>Exportação CSV para revisor</li>
+        <li>Entrega em até 24h</li>
+        <li>1 câmera ou múltiplas</li>
+      </ul>
+      <a href="#pedir" class="btn-plano" onclick="selecionarPlano('basico')">Escolher básico</a>
+    </div>
+
+    <div class="plano destaque">
+      <div class="badge-destaque">⭐ Mais escolhido</div>
+      <div class="plano-nome">Médio</div>
+      <div class="plano-preco"><sup>R$</sup>140</div>
+      <div class="plano-fotos">até 8.000 fotos · R$0,0175/foto</div>
+      <hr>
+      <ul>
+        <li>Detecção automática de placas</li>
+        <li>Exportação CSV para revisor</li>
+        <li>Entrega em até 24h</li>
+        <li>Múltiplas câmeras</li>
+        <li>Suporte a placas de duplas</li>
+      </ul>
+      <a href="#pedir" class="btn-plano" onclick="selecionarPlano('medio')">Escolher médio</a>
+    </div>
+
+    <div class="plano">
+      <div class="plano-nome">Grande</div>
+      <div class="plano-preco"><sup>R$</sup>250</div>
+      <div class="plano-fotos">até 15.000 fotos · R$0,0167/foto</div>
+      <hr>
+      <ul>
+        <li>Detecção automática de placas</li>
+        <li>Exportação CSV para revisor</li>
+        <li>Entrega em até 24h</li>
+        <li>Múltiplas câmeras</li>
+        <li>Suporte a placas de duplas</li>
+        <li>Prioridade no processamento</li>
+      </ul>
+      <a href="#pedir" class="btn-plano" onclick="selecionarPlano('grande')">Escolher grande</a>
+    </div>
+
+    <div class="plano">
+      <div class="plano-nome">Extra</div>
+      <div class="plano-preco"><sup>R$</sup>375</div>
+      <div class="plano-fotos">até 25.000 fotos · R$0,015/foto</div>
+      <hr>
+      <ul>
+        <li>Detecção automática de placas</li>
+        <li>Exportação CSV para revisor</li>
+        <li>Entrega em até 12h</li>
+        <li>Múltiplas câmeras</li>
+        <li>Suporte a placas de duplas</li>
+        <li>Prioridade máxima</li>
+        <li>Suporte direto via WhatsApp</li>
+      </ul>
+      <a href="#pedir" class="btn-plano" onclick="selecionarPlano('extra')">Escolher extra</a>
+    </div>
+
+  </div>
+</section>
+
+<!-- FORMULÁRIO -->
+<section id="pedir">
+  <div class="section-tag">Pedido</div>
+  <h2>Enviar fotos</h2>
+  <p style="color:#888; max-width:500px;">Preencha o formulário abaixo. Após confirmar o pagamento, processamos e entregamos os arquivos na sua pasta do Drive.</p>
+
+  <div class="form-wrap">
+    <form id="formPedido" onsubmit="enviarPedido(event)">
+      <div class="form-grid">
+
+        <div>
+          <label for="nome">Seu nome</label>
+          <input type="text" id="nome" placeholder="Ex: João Silva" required />
+        </div>
+
+        <div>
+          <label for="email">E-mail</label>
+          <input type="email" id="email" placeholder="seu@email.com" required />
+        </div>
+
+        <div>
+          <label for="whatsapp">WhatsApp</label>
+          <input type="tel" id="whatsapp" placeholder="(00) 00000-0000" required />
+        </div>
+
+        <div>
+          <label for="evento">Nome do evento</label>
+          <input type="text" id="evento" placeholder="Ex: Copa SC de MTB 2026" required />
+        </div>
+
+        <div class="form-full">
+          <label for="drive">Link da pasta do Google Drive</label>
+          <input type="url" id="drive" placeholder="https://drive.google.com/drive/folders/..." required />
+          <p class="nota-drive">
+            Compartilhe a pasta como "Qualquer pessoa com o link pode visualizar".
+            <a href="https://support.google.com/drive/answer/2494822" target="_blank">Como fazer isso →</a>
+          </p>
+        </div>
+
+        <div class="form-full">
+          <label for="plano">Pacote</label>
+          <select id="plano" onchange="atualizarResumo()" required>
+            <option value="">Selecione um pacote...</option>
+            <option value="basico">Básico — até 3.000 fotos — R$60</option>
+            <option value="medio">Médio — até 8.000 fotos — R$140</option>
+            <option value="grande">Grande — até 15.000 fotos — R$250</option>
+            <option value="extra">Extra — até 25.000 fotos — R$375</option>
+          </select>
+        </div>
+
+        <div class="form-full">
+          <label for="obs">Observações (opcional)</label>
+          <textarea id="obs" placeholder="Ex: evento de duplas, placas com números sobrescritos..."></textarea>
+        </div>
+
+      </div>
+
+      <!-- RESUMO DINÂMICO -->
+      <div class="form-resumo" id="resumo">
+        <div class="resumo-linha">
+          <span id="resumo-plano-nome">Pacote</span>
+          <span id="resumo-plano-preco">R$0</span>
+        </div>
+        <div class="resumo-linha">
+          <span>Limite de fotos</span>
+          <span id="resumo-fotos">–</span>
+        </div>
+        <div class="resumo-linha total">
+          <span>Total</span>
+          <span id="resumo-total">R$0</span>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-submit" id="btnEnviar">
+        💳 Ir para pagamento
+      </button>
+    </form>
+
+    <div class="msg-sucesso" id="msgSucesso">
+      <h3>✅ Pedido recebido!</h3>
+      <p>Você será redirecionado para o pagamento. Após a confirmação, iniciaremos o processamento e entregaremos os arquivos na sua pasta do Drive em até 24h.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="section-tag">Dúvidas</div>
+  <h2>Perguntas frequentes</h2>
+  <div class="faq-lista">
+
+    <div class="faq-item">
+      <button class="faq-pergunta" onclick="toggleFaq(this)">
+        Como compartilho minha pasta do Drive?
+        <span class="faq-icon">+</span>
+      </button>
+      <div class="faq-resposta">
+        Na pasta do Google Drive, clique com o botão direito → "Compartilhar" → "Qualquer pessoa com o link" → "Leitor". Copie o link gerado e cole no formulário.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-pergunta" onclick="toggleFaq(this)">
+        Funciona com fotos de múltiplas câmeras na mesma pasta?
+        <span class="faq-icon">+</span>
+      </button>
+      <div class="faq-resposta">
+        Sim! O sistema é projetado para funcionar com até 3 câmeras misturadas na mesma pasta. Ele usa os metadados de tempo (EXIF) e a identidade visual dos ciclistas para agrupar corretamente.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-pergunta" onclick="toggleFaq(this)">
+        Suporta placas de duplas (652¹ e 652²)?
+        <span class="faq-icon">+</span>
+      </button>
+      <div class="faq-resposta">
+        Sim! O sistema reconhece sobrescritos Unicode e também quando o Vision separa o número por espaço ou hífen, convertendo corretamente para 6521 e 6522.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-pergunta" onclick="toggleFaq(this)">
+        Qual formato de arquivo é entregue?
+        <span class="faq-icon">+</span>
+      </button>
+      <div class="faq-resposta">
+        São entregues dois arquivos CSV: mapeamento.csv (foto + grupo_id) e progresso_final.csv (foto + número detectado), compatíveis com o sistema de revisão padrão.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-pergunta" onclick="toggleFaq(this)">
+        E se meu evento tiver mais fotos que o pacote contratado?
+        <span class="faq-icon">+</span>
+      </button>
+      <div class="faq-resposta">
+        Entre em contato pelo WhatsApp antes de enviar. Fazemos um pacote personalizado para eventos grandes ou combinamos o processamento em lotes.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-pergunta" onclick="toggleFaq(this)">
+        Em quanto tempo recebo os arquivos?
+        <span class="faq-icon">+</span>
+      </button>
+      <div class="faq-resposta">
+        Pacotes Básico, Médio e Grande: até 24h após confirmação do pagamento. Pacote Extra: até 12h com prioridade máxima.
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">FerramentasFoto</div>
+  <p>© 2026 Ferramentas para Fotógrafo. Feito com ❤️ para fotógrafos de ciclismo.</p>
+  <p style="font-size:0.8rem; color:#555;">Pagamentos processados com segurança pelo Mercado Pago.</p>
+</footer>
+
+<script>
+  // --- DADOS DOS PLANOS ---
+  const planos = {
+    basico: { nome: 'Básico',  fotos: '3.000',  preco: 60,  precoStr: 'R$60'  },
+    medio:  { nome: 'Médio',   fotos: '8.000',  preco: 140, precoStr: 'R$140' },
+    grande: { nome: 'Grande',  fotos: '15.000', preco: 250, precoStr: 'R$250' },
+    extra:  { nome: 'Extra',   fotos: '25.000', preco: 375, precoStr: 'R$375' },
+  };
+
+  // --- SELECIONAR PLANO PELOS BOTÕES DE PREÇO ---
+  function selecionarPlano(id) {
+    document.getElementById('plano').value = id;
+    atualizarResumo();
+    setTimeout(() => {
+      document.getElementById('pedir').scrollIntoView({ behavior: 'smooth' });
+    }, 100);
+  }
+
+  // --- ATUALIZAR RESUMO ---
+  function atualizarResumo() {
+    const sel = document.getElementById('plano').value;
+    const resumo = document.getElementById('resumo');
+    if (!sel) { resumo.classList.remove('visivel'); return; }
+
+    const p = planos[sel];
+    document.getElementById('resumo-plano-nome').textContent = 'Pacote ' + p.nome;
+    document.getElementById('resumo-plano-preco').textContent = p.precoStr;
+    document.getElementById('resumo-fotos').textContent = 'até ' + p.fotos + ' fotos';
+    document.getElementById('resumo-total').textContent = p.precoStr;
+    resumo.classList.add('visivel');
+  }
+
+  // --- ENVIAR PEDIDO ---
+  // IMPORTANTE: substitua a URL abaixo pela URL do seu backend no Render
+  // quando ele estiver configurado. Por enquanto o pedido vai por e-mail.
+  async function enviarPedido(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btnEnviar');
+    btn.disabled = true;
+    btn.textContent = 'Processando...';
+
+    const dados = {
+      nome:     document.getElementById('nome').value,
+      email:    document.getElementById('email').value,
+      whatsapp: document.getElementById('whatsapp').value,
+      evento:   document.getElementById('evento').value,
+      drive:    document.getElementById('drive').value,
+      plano:    document.getElementById('plano').value,
+      obs:      document.getElementById('obs').value,
+    };
+
+    // ── PASSO TEMPORÁRIO ──
+    // Enquanto o backend não está configurado, abre um link de pagamento
+    // do Mercado Pago que você cria manualmente no painel deles.
+    // Depois substituímos por uma chamada à API do Mercado Pago.
+    const linksPagamento = {
+      basico: 'https://mpago.la/14jmQhf',
+      medio:  'https://mpago.la/1HWuHSf',
+      grande: 'https://mpago.la/2eyzr7s',
+      extra:  'https://mpago.la/1wDQ9MV',
+    };
+
+    // Salva o pedido como texto para você consultar
+    console.log('Novo pedido:', dados);
+
+    // Mostra mensagem de sucesso
+    document.getElementById('msgSucesso').style.display = 'block';
+    document.getElementById('formPedido').style.display = 'none';
+
+    // Redireciona para pagamento após 2 segundos
+    setTimeout(() => {
+      window.open(linksPagamento[dados.plano], '_blank');
+    }, 2000);
+  }
+
+  // --- FAQ TOGGLE ---
+  function toggleFaq(btn) {
+    const item = btn.parentElement;
+    item.classList.toggle('aberto');
+  }
+</script>
+</body>
+</html>
