@@ -458,6 +458,17 @@
   <div class="nav-links">
     <a href="#como-funciona">Como funciona</a>
     <a href="#precos">Preços</a>
+    <div class="dropdown" style="position:relative">
+      <a href="#" onclick="toggleDropdown(event)" style="display:flex;align-items:center;gap:0.3rem">
+        Downloads <span style="font-size:0.7rem">▼</span>
+      </a>
+      <div id="dropdown-menu" style="display:none;position:absolute;top:2.2rem;left:50%;transform:translateX(-50%);background:#1a1a1a;border:1px solid var(--borda);border-radius:10px;padding:0.8rem;min-width:240px;z-index:200;box-shadow:0 8px 32px rgba(0,0,0,0.5)">
+        <a href="#" style="display:block;padding:0.6rem 1rem;color:var(--branco);border-radius:6px;font-size:0.9rem;transition:background 0.15s" onmouseover="this.style.background='#2a2a2a'" onmouseout="this.style.background='transparent'">📋 Numerador Manual</a>
+        <a href="#" style="display:block;padding:0.6rem 1rem;color:var(--branco);border-radius:6px;font-size:0.9rem;transition:background 0.15s" onmouseover="this.style.background='#2a2a2a'" onmouseout="this.style.background='transparent'">🎯 Seletor Inteligente</a>
+        <a href="#" style="display:block;padding:0.6rem 1rem;color:var(--branco);border-radius:6px;font-size:0.9rem;transition:background 0.15s" onmouseover="this.style.background='#2a2a2a'" onmouseout="this.style.background='transparent'">📁 Separador por Pastas</a>
+        <a href="#" style="display:block;padding:0.6rem 1rem;color:var(--branco);border-radius:6px;font-size:0.9rem;transition:background 0.15s" onmouseover="this.style.background='#2a2a2a'" onmouseout="this.style.background='transparent'">🔄 Sincronizador de Câmeras</a>
+      </div>
+    </div>
     <a href="#faq">Dúvidas</a>
     <a href="#pedir" class="btn-nav">Pedir agora</a>
   </div>
@@ -465,9 +476,9 @@
 
 <!-- HERO -->
 <section class="hero">
-  <div class="hero-tag">⚡ OCR automático de placas para ciclismo</div>
+  <div class="hero-tag" style="display:none"></div>
   <h1>Seus números,<br><em>sem esforço.</em></h1>
-  <p>Mande as fotos do evento, receba os arquivos prontos para o seu sistema de etiquetagem. Tecnologia de visão computacional treinada para placas de ciclismo.</p>
+  <p>Mande suas fotos do evento, e receba seu arquivo CSV. Pronto. Tecnologia de visão computacional treinada por fotógrafos de esporte.</p>
   <div class="hero-btns">
     <a href="#pedir" class="btn-primary">Começar agora</a>
     <a href="#como-funciona" class="btn-outline">Entender o processo</a>
@@ -532,7 +543,7 @@
       <ul>
         <li>Detecção automática de placas</li>
         <li>Exportação CSV para revisor</li>
-        <li>Entrega em até 24h</li>
+        <li>Entrega rápida</li>
         <li>1 câmera ou múltiplas</li>
       </ul>
       <a href="#pedir" class="btn-plano" onclick="selecionarPlano('basico')">Escolher básico</a>
@@ -547,7 +558,7 @@
       <ul>
         <li>Detecção automática de placas</li>
         <li>Exportação CSV para revisor</li>
-        <li>Entrega em até 24h</li>
+        <li>Entrega rápida</li>
         <li>Múltiplas câmeras</li>
         <li>Suporte a placas de duplas</li>
       </ul>
@@ -562,7 +573,7 @@
       <ul>
         <li>Detecção automática de placas</li>
         <li>Exportação CSV para revisor</li>
-        <li>Entrega em até 24h</li>
+        <li>Entrega rápida</li>
         <li>Múltiplas câmeras</li>
         <li>Suporte a placas de duplas</li>
         <li>Prioridade no processamento</li>
@@ -578,7 +589,7 @@
       <ul>
         <li>Detecção automática de placas</li>
         <li>Exportação CSV para revisor</li>
-        <li>Entrega em até 12h</li>
+        <li>Entrega prioritária</li>
         <li>Múltiplas câmeras</li>
         <li>Suporte a placas de duplas</li>
         <li>Prioridade máxima</li>
@@ -621,12 +632,11 @@
         </div>
 
         <div class="form-full">
-          <label for="drive">Link da pasta do Google Drive</label>
-          <input type="url" id="drive" placeholder="https://drive.google.com/drive/folders/..." required />
-          <p class="nota-drive">
-            Compartilhe a pasta como "Qualquer pessoa com o link pode visualizar".
-            <a href="https://support.google.com/drive/answer/2494822" target="_blank">Como fazer isso →</a>
-          </p>
+          <label>Pasta do Google Drive para envio das fotos</label>
+          <a href="https://drive.google.com/drive/folders/1Q2PiX8rZJbcAcxQYhlM4z9i6ry-Uz6u0?usp=drive_link" target="_blank" style="display:inline-flex;align-items:center;gap:0.6rem;background:#111;border:1px solid var(--ouro);color:var(--ouro);padding:0.8rem 1.2rem;border-radius:8px;text-decoration:none;font-size:0.95rem;font-weight:500;margin-top:0.3rem;transition:background 0.2s" onmouseover="this.style.background='#1a1400'" onmouseout="this.style.background='#111'">
+            📁 Abrir pasta para upload das fotos →
+          </a>
+          <p class="nota-drive" style="margin-top:0.6rem">Faça o upload das suas fotos nesta pasta após confirmar o pagamento.</p>
         </div>
 
         <div class="form-full">
@@ -670,7 +680,7 @@
 
     <div class="msg-sucesso" id="msgSucesso">
       <h3>✅ Pedido recebido!</h3>
-      <p>Você será redirecionado para o pagamento. Após a confirmação, iniciaremos o processamento e entregaremos os arquivos na sua pasta do Drive em até 24h.</p>
+      <p>Você será redirecionado para o pagamento. Após a confirmação, faça o upload das fotos na pasta do Drive e entraremos em contato assim que o processamento estiver concluído.</p>
     </div>
   </div>
 </section>
@@ -737,7 +747,7 @@
         <span class="faq-icon">+</span>
       </button>
       <div class="faq-resposta">
-        Pacotes Básico, Médio e Grande: até 24h após confirmação do pagamento. Pacote Extra: até 12h com prioridade máxima.
+        Pacotes Básico, Médio e Grande: entrega rápida após confirmação do pagamento e upload das fotos. Pacote Extra: prioridade máxima no processamento.
       </div>
     </div>
 
@@ -752,6 +762,17 @@
 </footer>
 
 <script>
+  // --- DROPDOWN DOWNLOADS ---
+  function toggleDropdown(e) {
+    e.preventDefault();
+    const menu = document.getElementById('dropdown-menu');
+    menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+  }
+  document.addEventListener('click', function(e) {
+    const menu = document.getElementById('dropdown-menu');
+    if (!e.target.closest('.dropdown')) menu.style.display = 'none';
+  });
+
   // --- DADOS DOS PLANOS ---
   const planos = {
     basico: { nome: 'Básico',  fotos: '3.000',  preco: 60,  precoStr: 'R$60'  },
